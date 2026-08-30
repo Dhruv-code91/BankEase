@@ -5,6 +5,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.bankease.model.Account;
 import com.bankease.util.DBConnection;
@@ -108,27 +110,83 @@ public class AccountDAO {
     }
 
     public boolean updateBalance(Connection connection,
-                             int accountId,
-                             BigDecimal newBalance) {
+                                 int accountId,
+                                 BigDecimal newBalance) {
 
-    String sql = """
-            UPDATE account
-            SET balance = ?
-            WHERE account_id = ?
-            """;
+        String sql = """
+                UPDATE account
+                SET balance = ?
+                WHERE account_id = ?
+                """;
 
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
 
-        statement.setBigDecimal(1, newBalance);
-        statement.setInt(2, accountId);
+            statement.setBigDecimal(1, newBalance);
+            statement.setInt(2, accountId);
 
-        int rows = statement.executeUpdate();
+            int rows = statement.executeUpdate();
 
-        return rows > 0;
+            return rows > 0;
 
-    } catch (SQLException e) {
-        System.out.println("Error updating balance: " + e.getMessage());
-        return false;
+        } catch (SQLException e) {
+            System.out.println("Error updating balance: " + e.getMessage());
+            return false;
+        }
     }
-}
+
+    public List<Account> getAccountsByCustomerId(int customerId) {
+
+        String sql = """
+                SELECT *
+                FROM account
+                WHERE customer_id = ?
+                ORDER BY account_id
+                """;
+
+        List<Account> accounts = new ArrayList<>();
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, customerId);
+
+            ResultSet resultSet = statement.executeQuery();
+
+            while (resultSet.next()) {
+
+                Account account = new Account();
+
+                account.setAccountId(
+                        resultSet.getInt("account_id"));
+
+                account.setCustomerId(
+                        resultSet.getInt("customer_id"));
+
+                account.setAccountType(
+                        resultSet.getString("account_type"));
+
+                account.setBalance(
+                        resultSet.getBigDecimal("balance"));
+
+                account.setStatus(
+                        resultSet.getString("status"));
+
+                if (resultSet.getTimestamp("created_at") != null) {
+                    account.setCreatedAt(
+                            resultSet.getTimestamp("created_at")
+                                    .toLocalDateTime());
+                }
+
+                accounts.add(account);
+            }
+
+        } catch (SQLException e) {
+            System.out.println(
+                    "Error finding customer accounts: "
+                            + e.getMessage());
+        }
+
+        return accounts;
+    }
 }
