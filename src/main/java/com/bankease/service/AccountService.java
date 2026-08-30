@@ -22,7 +22,6 @@ public class AccountService {
                                  String accountType,
                                  BigDecimal initialBalance) {
 
-        // Check customer
         Customer customer = customerDAO.getCustomerById(customerId);
 
         if (customer == null) {
@@ -30,7 +29,6 @@ public class AccountService {
             return false;
         }
 
-        // Validate account type
         if (accountType == null || accountType.trim().isEmpty()) {
             System.out.println("Account type is required.");
             return false;
@@ -49,7 +47,6 @@ public class AccountService {
             return false;
         }
 
-        // Validate initial balance
         if (initialBalance == null) {
             System.out.println("Initial balance is required.");
             return false;
@@ -63,7 +60,6 @@ public class AccountService {
             return false;
         }
 
-        // Create account
         Account account = new Account();
 
         account.setCustomerId(customerId);
@@ -81,7 +77,8 @@ public class AccountService {
 
     public List<Account> getCustomerAccounts(int customerId) {
 
-        Customer customer = customerDAO.getCustomerById(customerId);
+        Customer customer =
+                customerDAO.getCustomerById(customerId);
 
         if (customer == null) {
             System.out.println("Customer not found.");
@@ -89,5 +86,18 @@ public class AccountService {
         }
 
         return accountDAO.getAccountsByCustomerId(customerId);
+    }
+
+    public boolean customerOwnsAccount(int customerId,
+                                       int accountId) {
+
+        Account account =
+                accountDAO.getAccountById(accountId);
+
+        if (account == null) {
+            return false;
+        }
+
+        return account.getCustomerId() == customerId;
     }
 }
