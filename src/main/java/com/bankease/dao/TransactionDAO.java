@@ -149,4 +149,33 @@ public class TransactionDAO {
 
         return transactions;
     }
+
+    public boolean addTransaction(Connection connection,
+                              Transaction transaction) {
+
+    String sql = """
+            INSERT INTO transaction
+            (account_id, transaction_type, amount, description, status)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+    try (PreparedStatement statement =
+                 connection.prepareStatement(sql)) {
+
+        statement.setInt(1, transaction.getAccountId());
+        statement.setString(2, transaction.getTransactionType());
+        statement.setBigDecimal(3, transaction.getAmount());
+        statement.setString(4, transaction.getDescription());
+        statement.setString(5, transaction.getStatus());
+
+        int rows = statement.executeUpdate();
+
+        return rows > 0;
+
+    } catch (SQLException e) {
+        System.out.println(
+                "Error adding transaction: " + e.getMessage());
+        return false;
+    }
+}
 }

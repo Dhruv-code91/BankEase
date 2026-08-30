@@ -189,4 +189,50 @@ public class AccountDAO {
 
         return accounts;
     }
+
+    public Account getAccountById(Connection connection, int accountId) {
+
+    String sql = "SELECT * FROM account WHERE account_id = ?";
+
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setInt(1, accountId);
+
+        ResultSet resultSet = statement.executeQuery();
+
+        if (resultSet.next()) {
+
+            Account account = new Account();
+
+            account.setAccountId(
+                    resultSet.getInt("account_id"));
+
+            account.setCustomerId(
+                    resultSet.getInt("customer_id"));
+
+            account.setAccountType(
+                    resultSet.getString("account_type"));
+
+            account.setBalance(
+                    resultSet.getBigDecimal("balance"));
+
+            account.setStatus(
+                    resultSet.getString("status"));
+
+            if (resultSet.getTimestamp("created_at") != null) {
+                account.setCreatedAt(
+                        resultSet.getTimestamp("created_at")
+                                .toLocalDateTime());
+            }
+
+            return account;
+        }
+
+    } catch (SQLException e) {
+        System.out.println(
+                "Error finding account: " + e.getMessage());
+    }
+
+    return null;
+}
 }

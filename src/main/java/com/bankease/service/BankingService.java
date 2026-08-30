@@ -33,7 +33,8 @@ public class BankingService {
 
             connection.setAutoCommit(false);
 
-            Account account = accountDAO.getAccountById(accountId);
+            Account account =
+                    accountDAO.getAccountById(connection, accountId);
 
             if (account == null) {
                 System.out.println("Account not found.");
@@ -70,7 +71,10 @@ public class BankingService {
             );
 
             boolean transactionAdded =
-                    addTransaction(connection, transaction);
+                    transactionDAO.addTransaction(
+                            connection,
+                            transaction
+                    );
 
             if (!transactionAdded) {
                 connection.rollback();
@@ -92,7 +96,8 @@ public class BankingService {
                             String description) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("Withdrawal amount must be greater than zero.");
+            System.out.println(
+                    "Withdrawal amount must be greater than zero.");
             return false;
         }
 
@@ -100,7 +105,8 @@ public class BankingService {
 
             connection.setAutoCommit(false);
 
-            Account account = accountDAO.getAccountById(accountId);
+            Account account =
+                    accountDAO.getAccountById(connection, accountId);
 
             if (account == null) {
                 System.out.println("Account not found.");
@@ -143,7 +149,10 @@ public class BankingService {
             );
 
             boolean transactionAdded =
-                    addTransaction(connection, transaction);
+                    transactionDAO.addTransaction(
+                            connection,
+                            transaction
+                    );
 
             if (!transactionAdded) {
                 connection.rollback();
@@ -157,28 +166,6 @@ public class BankingService {
         } catch (SQLException e) {
             System.out.println("Withdrawal failed: " + e.getMessage());
             return false;
-        }
-    }
-
-    private boolean addTransaction(Connection connection,
-                                   Transaction transaction)
-            throws SQLException {
-
-        String sql = """
-                INSERT INTO transaction
-                (account_id, transaction_type, amount, description, status)
-                VALUES (?, ?, ?, ?, ?)
-                """;
-
-        try (var statement = connection.prepareStatement(sql)) {
-
-            statement.setInt(1, transaction.getAccountId());
-            statement.setString(2, transaction.getTransactionType());
-            statement.setBigDecimal(3, transaction.getAmount());
-            statement.setString(4, transaction.getDescription());
-            statement.setString(5, transaction.getStatus());
-
-            return statement.executeUpdate() > 0;
         }
     }
 }
