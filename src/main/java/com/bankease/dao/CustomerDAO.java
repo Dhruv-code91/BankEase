@@ -172,4 +172,46 @@ public Customer getCustomerByEmail(String email) {
 
     return null;
 }
+
+public Customer getCustomerByPhone(String phone) {
+
+    String sql = "SELECT * FROM customer WHERE phone = ?";
+
+    try (Connection connection = DBConnection.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setString(1, phone);
+
+        ResultSet resultSet = statement.executeQuery();
+
+        if (resultSet.next()) {
+
+            Customer customer = new Customer();
+
+            customer.setCustomerId(
+                    resultSet.getInt("customer_id"));
+
+            customer.setName(
+                    resultSet.getString("name"));
+
+            customer.setPhone(
+                    resultSet.getString("phone"));
+
+            customer.setEmail(
+                    resultSet.getString("email"));
+
+            customer.setAddress(
+                    resultSet.getString("address"));
+
+            return customer;
+        }
+
+    } catch (SQLException e) {
+        System.out.println(
+                "Error finding customer by phone: "
+                + e.getMessage());
+    }
+
+    return null;
+}
 }
