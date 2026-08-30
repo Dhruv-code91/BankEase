@@ -106,4 +106,29 @@ public class AccountDAO {
             return false;
         }
     }
+
+    public boolean updateBalance(Connection connection,
+                             int accountId,
+                             BigDecimal newBalance) {
+
+    String sql = """
+            UPDATE account
+            SET balance = ?
+            WHERE account_id = ?
+            """;
+
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setBigDecimal(1, newBalance);
+        statement.setInt(2, accountId);
+
+        int rows = statement.executeUpdate();
+
+        return rows > 0;
+
+    } catch (SQLException e) {
+        System.out.println("Error updating balance: " + e.getMessage());
+        return false;
+    }
+}
 }
