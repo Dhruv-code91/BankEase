@@ -3,11 +3,10 @@ package com.bankease.model;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public class Account {
+public abstract class Account {
 
     private int accountId;
     private int customerId;
-    private String accountType;
     private BigDecimal balance;
     private String status;
     private LocalDateTime createdAt;
@@ -17,9 +16,8 @@ public class Account {
     }
 
     // Constructor
-    public Account(int customerId, String accountType, BigDecimal balance) {
+    public Account(int customerId, BigDecimal balance) {
         this.customerId = customerId;
-        this.accountType = accountType;
         this.balance = balance;
         this.status = "ACTIVE";
     }
@@ -40,14 +38,6 @@ public class Account {
 
     public void setCustomerId(int customerId) {
         this.customerId = customerId;
-    }
-
-    public String getAccountType() {
-        return accountType;
-    }
-
-    public void setAccountType(String accountType) {
-        this.accountType = accountType;
     }
 
     public BigDecimal getBalance() {
@@ -74,12 +64,15 @@ public class Account {
         this.createdAt = createdAt;
     }
 
+    // Every account type must provide its own account type
+    public abstract String getAccountType();
+
     @Override
     public String toString() {
         return "Account{" +
                 "accountId=" + accountId +
                 ", customerId=" + customerId +
-                ", accountType='" + accountType + '\'' +
+                ", accountType='" + getAccountType() + '\'' +
                 ", balance=" + balance +
                 ", status='" + status + '\'' +
                 ", createdAt=" + createdAt +

@@ -6,7 +6,9 @@ import java.util.List;
 import com.bankease.dao.AccountDAO;
 import com.bankease.dao.CustomerDAO;
 import com.bankease.model.Account;
+import com.bankease.model.CurrentAccount;
 import com.bankease.model.Customer;
+import com.bankease.model.SavingsAccount;
 
 public class AccountService {
 
@@ -22,7 +24,8 @@ public class AccountService {
                                  String accountType,
                                  BigDecimal initialBalance) {
 
-        Customer customer = customerDAO.getCustomerById(customerId);
+        Customer customer =
+                customerDAO.getCustomerById(customerId);
 
         if (customer == null) {
             System.out.println("Customer not found.");
@@ -60,12 +63,19 @@ public class AccountService {
             return false;
         }
 
-        Account account = new Account();
+        Account account;
 
-        account.setCustomerId(customerId);
-        account.setAccountType(normalizedType);
-        account.setBalance(initialBalance);
-        account.setStatus("ACTIVE");
+        if (normalizedType.equals("SAVINGS")) {
+            account = new SavingsAccount(
+                    customerId,
+                    initialBalance
+            );
+        } else {
+            account = new CurrentAccount(
+                    customerId,
+                    initialBalance
+            );
+        }
 
         return accountDAO.createAccount(account);
     }
