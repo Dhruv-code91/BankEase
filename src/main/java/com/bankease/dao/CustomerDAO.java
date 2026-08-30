@@ -130,4 +130,46 @@ public class CustomerDAO {
 
     return null;
 }
+
+public Customer getCustomerByEmail(String email) {
+
+    String sql = "SELECT * FROM customer WHERE email = ?";
+
+    try (Connection connection = DBConnection.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setString(1, email);
+
+        ResultSet resultSet = statement.executeQuery();
+
+        if (resultSet.next()) {
+
+            Customer customer = new Customer();
+
+            customer.setCustomerId(
+                    resultSet.getInt("customer_id"));
+
+            customer.setName(
+                    resultSet.getString("name"));
+
+            customer.setPhone(
+                    resultSet.getString("phone"));
+
+            customer.setEmail(
+                    resultSet.getString("email"));
+
+            customer.setAddress(
+                    resultSet.getString("address"));
+
+            return customer;
+        }
+
+    } catch (SQLException e) {
+        System.out.println(
+                "Error finding customer by email: "
+                + e.getMessage());
+    }
+
+    return null;
+}
 }
