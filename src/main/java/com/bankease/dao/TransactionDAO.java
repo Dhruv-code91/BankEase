@@ -14,20 +14,33 @@ public class TransactionDAO {
 
     public boolean addTransaction(Transaction transaction) {
 
+        try (Connection connection = DBConnection.getConnection()) {
+            return addTransaction(connection, transaction);
+        } catch (SQLException e) {
+            System.out.println("Error adding transaction: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean addTransaction(Connection connection,
+                                  Transaction transaction) {
+
         String sql = """
                 INSERT INTO transaction
-                (account_id, transaction_type, amount, description, status)
-                VALUES (?, ?, ?, ?, ?)
+                (account_id, related_account_id, transaction_type,
+                 amount, description, status)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """;
 
-        try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
 
             statement.setInt(1, transaction.getAccountId());
-            statement.setString(2, transaction.getTransactionType());
-            statement.setBigDecimal(3, transaction.getAmount());
-            statement.setString(4, transaction.getDescription());
-            statement.setString(5, transaction.getStatus());
+            statement.setObject(2, transaction.getRelatedAccountId());
+            statement.setString(3, transaction.getTransactionType());
+            statement.setBigDecimal(4, transaction.getAmount());
+            statement.setString(5, transaction.getDescription());
+            statement.setString(6, transaction.getStatus());
 
             int rows = statement.executeUpdate();
 
@@ -55,34 +68,7 @@ public class TransactionDAO {
             ResultSet resultSet = statement.executeQuery();
 
             if (resultSet.next()) {
-
-                Transaction transaction = new Transaction();
-
-                transaction.setTransactionId(
-                        resultSet.getInt("transaction_id"));
-
-                transaction.setAccountId(
-                        resultSet.getInt("account_id"));
-
-                transaction.setTransactionType(
-                        resultSet.getString("transaction_type"));
-
-                transaction.setAmount(
-                        resultSet.getBigDecimal("amount"));
-
-                transaction.setDescription(
-                        resultSet.getString("description"));
-
-                if (resultSet.getTimestamp("transaction_date") != null) {
-                    transaction.setTransactionDate(
-                            resultSet.getTimestamp("transaction_date")
-                                    .toLocalDateTime());
-                }
-
-                transaction.setStatus(
-                        resultSet.getString("status"));
-
-                return transaction;
+                return mapTransaction(resultSet);
             }
 
         } catch (SQLException e) {
@@ -112,34 +98,7 @@ public class TransactionDAO {
             ResultSet resultSet = statement.executeQuery();
 
             while (resultSet.next()) {
-
-                Transaction transaction = new Transaction();
-
-                transaction.setTransactionId(
-                        resultSet.getInt("transaction_id"));
-
-                transaction.setAccountId(
-                        resultSet.getInt("account_id"));
-
-                transaction.setTransactionType(
-                        resultSet.getString("transaction_type"));
-
-                transaction.setAmount(
-                        resultSet.getBigDecimal("amount"));
-
-                transaction.setDescription(
-                        resultSet.getString("description"));
-
-                if (resultSet.getTimestamp("transaction_date") != null) {
-                    transaction.setTransactionDate(
-                            resultSet.getTimestamp("transaction_date")
-                                    .toLocalDateTime());
-                }
-
-                transaction.setStatus(
-                        resultSet.getString("status"));
-
-                transactions.add(transaction);
+                transactions.add(mapTransaction(resultSet));
             }
 
         } catch (SQLException e) {
@@ -150,32 +109,64 @@ public class TransactionDAO {
         return transactions;
     }
 
-    public boolean addTransaction(Connection connection,
-                              Transaction transaction) {
+    public List<Transaction> getAllTransactions() {
 
-    String sql = """
-            INSERT INTO transaction
-            (account_id, transaction_type, amount, description, status)
-            VALUES (?, ?, ?, ?, ?)
-            """;
+        String sql = """
+                SELECT *
+                FROM transaction
+                ORDER BY transaction_date DESC
+                """;
 
-    try (PreparedStatement statement =
-                 connection.prepareStatement(sql)) {
+        List<Transaction> transactions = new ArrayList<>();
 
-        statement.setInt(1, transaction.getAccountId());
-        statement.setString(2, transaction.getTransactionType());
-        statement.setBigDecimal(3, transaction.getAmount());
-        statement.setString(4, transaction.getDescription());
-        statement.setString(5, transaction.getStatus());
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
 
-        int rows = statement.executeUpdate();
+            while (resultSet.next()) {
+                transactions.add(mapTransaction(resultSet));
+            }
 
-        return rows > 0;
+        } catch (SQLException e) {
+            System.out.println(
+                    "Error finding all transactions: " + e.getMessage());
+        }
 
-    } catch (SQLException e) {
-        System.out.println(
-                "Error adding transaction: " + e.getMessage());
-        return false;
+        return transactions;
     }
-}
+
+    private Transaction mapTransaction(ResultSet resultSet)
+            throws SQLException {
+
+        Transaction transaction = new Transaction();
+
+        transaction.setTransactionId(
+                resultSet.getInt("transaction_id"));
+
+        transaction.setAccountId(
+                resultSet.getInt("account_id"));
+
+        transaction.setRelatedAccountId(
+                resultSet.getObject("related_account_id", Integer.class));
+
+        transaction.setTransactionType(
+                resultSet.getString("transaction_type"));
+
+        transaction.setAmount(
+                resultSet.getBigDecimal("amount"));
+
+        transaction.setDescription(
+                resultSet.getString("description"));
+
+        if (resultSet.getTimestamp("transaction_date") != null) {
+            transaction.setTransactionDate(
+                    resultSet.getTimestamp("transaction_date")
+                            .toLocalDateTime());
+        }
+
+        transaction.setStatus(
+                resultSet.getString("status"));
+
+        return transaction;
+    }
 }
