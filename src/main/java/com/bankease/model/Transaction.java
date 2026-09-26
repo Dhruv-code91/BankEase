@@ -7,6 +7,7 @@ public class Transaction {
 
     private int transactionId;
     private int accountId;
+    private Integer relatedAccountId; // null for deposit/withdrawal; set for transfers
     private String transactionType;
     private BigDecimal amount;
     private String description;
@@ -25,6 +26,13 @@ public class Transaction {
         this.amount = amount;
         this.description = description;
         this.status = "SUCCESS";
+    }
+
+    public Transaction(int accountId, Integer relatedAccountId,
+                       String transactionType, BigDecimal amount,
+                       String description) {
+        this(accountId, transactionType, amount, description);
+        this.relatedAccountId = relatedAccountId;
     }
 
     // Getters and Setters
@@ -77,6 +85,14 @@ public class Transaction {
         this.transactionDate = transactionDate;
     }
 
+    public Integer getRelatedAccountId() {
+        return relatedAccountId;
+    }
+
+    public void setRelatedAccountId(Integer relatedAccountId) {
+        this.relatedAccountId = relatedAccountId;
+    }
+
     public String getStatus() {
         return status;
     }
@@ -90,6 +106,7 @@ public class Transaction {
         return "Transaction{" +
                 "transactionId=" + transactionId +
                 ", accountId=" + accountId +
+                ", relatedAccountId=" + relatedAccountId +
                 ", transactionType='" + transactionType + '\'' +
                 ", amount=" + amount +
                 ", description='" + description + '\'' +
