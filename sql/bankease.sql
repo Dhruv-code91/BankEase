@@ -98,6 +98,38 @@ CREATE TABLE IF NOT EXISTS transaction (
 );
 
 -- ------------------------------------------------------------
+-- LOAN
+-- Owned by Person 2. Columns match the Loan model:
+-- loan_id, customer_id, loan_type, amount, interest_rate,
+-- status, application_date
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS loan (
+    loan_id           INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id       INT NOT NULL,
+    loan_type         VARCHAR(20)    NOT NULL,   -- PERSONAL, HOME, EDUCATION, VEHICLE, BUSINESS
+    amount            DECIMAL(15,2)  NOT NULL,
+    interest_rate     DECIMAL(5,2)   NOT NULL,
+    status            VARCHAR(20)    NOT NULL DEFAULT 'PENDING',  -- PENDING, APPROVED, REJECTED
+    application_date  TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_loan_customer
+        FOREIGN KEY (customer_id) REFERENCES customer(customer_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT chk_loan_type
+        CHECK (loan_type IN ('PERSONAL', 'HOME', 'EDUCATION', 'VEHICLE', 'BUSINESS')),
+
+    CONSTRAINT chk_loan_status
+        CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+
+    CONSTRAINT chk_loan_amount_positive
+        CHECK (amount > 0),
+
+    CONSTRAINT chk_loan_interest_rate_reasonable
+        CHECK (interest_rate >= 0 AND interest_rate <= 100)
+);
+
+-- ------------------------------------------------------------
 -- Helpful indexes (not strictly required, but speed up the
 -- lookups your DAOs already perform, and demonstrate index
 -- awareness for your RDBMS section)
@@ -105,3 +137,4 @@ CREATE TABLE IF NOT EXISTS transaction (
 CREATE INDEX idx_account_customer_id ON account(customer_id);
 CREATE INDEX idx_transaction_account_id ON transaction(account_id);
 CREATE INDEX idx_transaction_related_account_id ON transaction(related_account_id);
+CREATE INDEX idx_loan_customer_id ON loan(customer_id);
