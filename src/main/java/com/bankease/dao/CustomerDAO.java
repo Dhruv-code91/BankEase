@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -84,6 +86,45 @@ public class CustomerDAO {
         }
 
         return null;
+    }
+
+        public List<Customer> getAllCustomers() {
+
+        String sql = "SELECT * FROM customer";
+
+        List<Customer> customers = new ArrayList<>();
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+
+                Customer customer = new Customer();
+
+                customer.setCustomerId(
+                        resultSet.getInt("customer_id"));
+
+                customer.setName(
+                        resultSet.getString("name"));
+
+                customer.setPhone(
+                        resultSet.getString("phone"));
+
+                customer.setEmail(
+                        resultSet.getString("email"));
+
+                customer.setAddress(
+                        resultSet.getString("address"));
+
+                customers.add(customer);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error finding customers: " + e.getMessage());
+        }
+
+        return customers;
     }
 
     public Customer login(String email, String password) {

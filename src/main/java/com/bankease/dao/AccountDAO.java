@@ -120,6 +120,27 @@ public class AccountDAO {
         return accounts;
     }
 
+    public List<Account> getAllAccounts() {
+
+        String sql = "SELECT * FROM account";
+
+        List<Account> accounts = new ArrayList<>();
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                accounts.add(mapAccount(resultSet));
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error finding accounts: " + e.getMessage());
+        }
+
+        return accounts;
+    }
+
     public boolean updateBalance(int accountId,
                                  BigDecimal newBalance) {
 
@@ -169,7 +190,7 @@ public class AccountDAO {
             return rows > 0;
         }
     }
-    
+
         public boolean updateStatus(int accountId, String status) {
 
         String sql = """
