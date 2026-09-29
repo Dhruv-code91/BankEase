@@ -110,4 +110,42 @@ public class AccountService {
 
         return account.getCustomerId() == customerId;
     }
+
+        public boolean freezeAccount(int accountId) {
+
+        Account account = accountDAO.getAccountById(accountId);
+
+        if (account == null) {
+            System.out.println("Account not found.");
+            return false;
+        }
+
+        if (!"ACTIVE".equalsIgnoreCase(account.getStatus())) {
+            System.out.println(
+                    "Only an ACTIVE account can be frozen. Current status: "
+                    + account.getStatus());
+            return false;
+        }
+
+        return accountDAO.updateStatus(accountId, "FROZEN");
+    }
+
+    public boolean unfreezeAccount(int accountId) {
+
+        Account account = accountDAO.getAccountById(accountId);
+
+        if (account == null) {
+            System.out.println("Account not found.");
+            return false;
+        }
+
+        if (!"FROZEN".equalsIgnoreCase(account.getStatus())) {
+            System.out.println(
+                    "Only a FROZEN account can be unfrozen. Current status: "
+                    + account.getStatus());
+            return false;
+        }
+
+        return accountDAO.updateStatus(accountId, "ACTIVE");
+    }
 }

@@ -169,6 +169,32 @@ public class AccountDAO {
             return rows > 0;
         }
     }
+    
+        public boolean updateStatus(int accountId, String status) {
+
+        String sql = """
+                UPDATE account
+                SET status = ?
+                WHERE account_id = ?
+                """;
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, status);
+            statement.setInt(2, accountId);
+
+            int rows = statement.executeUpdate();
+
+            return rows > 0;
+
+        } catch (SQLException e) {
+            System.out.println(
+                    "Error updating account status: " + e.getMessage()
+            );
+            return false;
+        }
+    }
 
     private Account mapAccount(ResultSet resultSet)
             throws SQLException {
