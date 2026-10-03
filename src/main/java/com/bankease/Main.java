@@ -6,9 +6,13 @@ import java.util.Scanner;
 
 import com.bankease.model.Account;
 import com.bankease.model.Customer;
+import com.bankease.model.Loan;
+import com.bankease.model.Transaction;
 import com.bankease.service.AccountService;
 import com.bankease.service.BankingService;
 import com.bankease.service.CustomerService;
+import com.bankease.service.LoanService;
+import com.bankease.service.TransactionService;
 
 public class Main {
 
@@ -16,6 +20,8 @@ public class Main {
     private static final CustomerService customerService = new CustomerService(); 
     private static final AccountService accountService = new AccountService();
     private static final BankingService bankingService = new BankingService();
+    private static final TransactionService transactionService = new TransactionService();
+    private static final LoanService loanService = new LoanService();
 
     public static void main(String[] args) {
 
@@ -100,7 +106,7 @@ public class Main {
         customerMenu(customer);
     }
 
-        private static void customerMenu(Customer customer) {
+    private static void customerMenu(Customer customer) {
 
         boolean loggedIn = true;
 
@@ -111,7 +117,11 @@ public class Main {
             System.out.println("3. Balance Enquiry");
             System.out.println("4. Deposit");
             System.out.println("5. Withdraw");
-            System.out.println("6. Logout");
+            System.out.println("6. Transfer Money");
+            System.out.println("7. Transaction History");
+            System.out.println("8. Apply for Loan");
+            System.out.println("9. View My Loans");
+            System.out.println("10. Logout");
             System.out.print("Choose an option: ");
 
             String choice = scanner.nextLine().trim();
@@ -122,7 +132,11 @@ public class Main {
                 case "3" -> balanceEnquiry(customer);
                 case "4" -> deposit(customer);
                 case "5" -> withdraw(customer);
-                case "6" -> loggedIn = false;
+                case "6" -> transferMoney(customer);
+                case "7" -> transactionHistory(customer);
+                case "8" -> applyForLoan(customer);
+                case "9" -> viewMyLoans(customer);
+                case "10" -> loggedIn = false;
                 default -> System.out.println("Invalid option. Try again.");
             }
         }
@@ -238,6 +252,130 @@ public class Main {
             System.out.println("Withdrawal successful.");
         } else {
             System.out.println("Withdrawal failed. See message above.");
+        }
+    }
+
+        private static void transferMoney(Customer customer) {
+
+        System.out.println("\n--- Transfer Money ---");
+
+        int senderAccountId = readAccountIdOwnedBy(customer);
+
+        if (senderAccountId == -1) {
+            return;
+        }
+
+        System.out.print("Receiver Account ID: ");
+        String receiverInput = scanner.nextLine().trim();
+
+        int receiverAccountId;
+
+        try {
+            receiverAccountId = Integer.parseInt(receiverInput);
+        } catch (NumberFormatException e) {
+            System.out.println("That's not a valid account ID.");
+            return;
+        }
+
+        System.out.print("Amount to transfer: ");
+        BigDecimal amount = readAmount();
+
+        if (amount == null) {
+            return;
+        }
+
+        System.out.print("Description (optional): ");
+        String description = scanner.nextLine().trim();
+
+        boolean success = transactionService.transfer(
+                senderAccountId, receiverAccountId, amount, description);
+
+        if (success) {
+            System.out.println("Transfer successful.");
+        } else {
+            System.out.println("Transfer failed. See message above.");
+        }
+    }
+
+    private static void transactionHistory(Customer customer) {
+
+        System.out.println("\n--- Transaction History ---");
+
+        int accountId = readAccountIdOwnedBy(customer);
+
+        if (accountId == -1) {
+            return;
+        }
+
+        List<Transaction> history =
+                transactionService.getTransactionHistory(accountId);
+
+        if (history.isEmpty()) {
+            System.out.println("No transactions found for this account.");
+            return;
+        }
+
+        for (Transaction t : history) {
+            System.out.println(
+                    t.getTransactionType() + " | Amount: " + t.getAmount()
+                    + " | Date: " + t.getTransactionDate()
+                    + " | " + t.getDescription());
+        }
+    }
+
+    private static void applyForLoan(Customer customer) {
+
+        System.out.println("\n--- Apply for Loan ---");
+
+        System.out.print("Loan type (PERSONAL/HOME/EDUCATION/VEHICLE/BUSINESS): ");
+        String loanType = scanner.nextLine().trim();
+
+        System.out.print("Loan amount: ");
+        BigDecimal amount = readAmount();
+
+        if (amount == null) {
+            return;
+        }
+
+        try {
+            boolean success = loanService.applyForLoan(
+                    customer.getCustomerId(), loanType, amount);
+
+            if (success) {
+                System.out.println("Loan application submitted. Status: PENDING");
+            } else {
+                System.out.println("Loan application failed.");
+            }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private static void viewMyLoans(Customer customer) {
+
+        System.out.println("\n--- My Loans ---");
+
+        try {
+            List<Loan> loans =
+                    loanService.getLoansByCustomer(customer.getCustomerId());
+
+            if (loans.isEmpty()) {
+                System.out.println("You have no loans.");
+                return;
+            }
+
+            for (Loan loan : loans) {
+                System.out.println(
+                        "Loan ID: " + loan.getLoanId()
+                        + " | Type: " + loan.getLoanType()
+                        + " | Amount: " + loan.getAmount()
+                        + " | Rate: " + loan.getInterestRate() + "%"
+                        + " | Status: " + loan.getStatus());
+            }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 
