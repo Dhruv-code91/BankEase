@@ -10,7 +10,7 @@ public class DBConnection {
             "jdbc:mysql://localhost:3306/bankease";
 
     private static final String USER =
-            "root";
+            "bankease_app";
 
     private static final String PASSWORD =
             System.getenv("BANKEASE_DB_PASSWORD");
