@@ -1,10 +1,12 @@
 package com.bankease.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.bankease.dao.AccountDAO;
 import com.bankease.dao.CustomerDAO;
 import com.bankease.dao.LoanDAO;
+import com.bankease.dao.ReportDAO;
 import com.bankease.dao.TransactionDAO;
 import com.bankease.exception.InvalidLoanStatusException;
 import com.bankease.exception.LoanNotFoundException;
@@ -28,6 +30,7 @@ public class AdminService {
     private final LoanDAO loanDAO;
     private final AccountService accountService;
     private final LoanService loanService;
+    private final ReportDAO reportDAO;
 
     public AdminService() {
         this.customerDAO = new CustomerDAO();
@@ -36,6 +39,7 @@ public class AdminService {
         this.loanDAO = new LoanDAO();
         this.accountService = new AccountService();
         this.loanService = new LoanService();
+        this.reportDAO = new ReportDAO();
     }
 
     public boolean login(String username, String password) {
@@ -57,6 +61,18 @@ public class AdminService {
 
     public List<Loan> viewLoans() {
         return loanDAO.getAllLoans();
+    }
+    
+    public List<Map<String, Object>> getAccountActivityReport() {
+        return reportDAO.getAccountActivityReport();
+    }
+
+    public List<Map<String, Object>> getLoanStatusReport() {
+        return reportDAO.getLoanStatusReport();
+    }
+
+    public List<Map<String, Object>> getAccountSummaryReport() {
+        return reportDAO.getAccountSummary();
     }
 
     // Delegates to LoanService - AdminService doesn't reimplement
