@@ -106,12 +106,9 @@ WHERE a.balance > (SELECT AVG(balance) FROM account);
 --     Demonstrates: CREATE VIEW. A view doesn't store data itself —
 --     it's a saved query that can be queried like a table, so
 --     reports never have to repeat this JOIN by hand again.
+--
+--     The view itself is defined in bankease.sql (not here),
+--     since the live app's ReportDAO depends on it existing
+--     after every schema load - this just demonstrates using it.
 -- ------------------------------------------------------------
-CREATE OR REPLACE VIEW account_summary AS
-SELECT a.account_id, c.customer_id, c.name AS customer_name,
-       a.account_type, a.balance, a.status
-FROM account a
-JOIN customer c ON a.customer_id = c.customer_id;
-
--- Using the view:
 SELECT * FROM account_summary WHERE status = 'ACTIVE';

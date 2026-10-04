@@ -138,3 +138,34 @@ CREATE INDEX idx_account_customer_id ON account(customer_id);
 CREATE INDEX idx_transaction_account_id ON transaction(account_id);
 CREATE INDEX idx_transaction_related_account_id ON transaction(related_account_id);
 CREATE INDEX idx_loan_customer_id ON loan(customer_id);
+
+-- ------------------------------------------------------------
+-- VIEW: account_summary
+-- Lives here, not just in reports.sql, because ReportDAO in the
+-- live Java app queries this view directly (admin Reports menu,
+-- option 3). It must exist after every fresh schema load, not
+-- only when reports.sql happens to be run manually for a demo.
+-- ------------------------------------------------------------
+CREATE OR REPLACE VIEW account_summary AS
+SELECT
+    a.account_id,
+    c.customer_id,
+    c.name AS customer_name,
+    a.account_type,
+    a.balance,
+    a.status
+FROM account a
+JOIN customer c ON a.customer_id = c.customer_id;
+
+-- ------------------------------------------------------------
+-- VIEW: account_summary
+-- A reusable, pre-joined view of accounts with their owning
+-- customer's name — used by the admin reporting feature
+-- (ReportDAO.getActiveAccountSummary) instead of repeating the
+-- JOIN by hand every time.
+-- ------------------------------------------------------------
+CREATE OR REPLACE VIEW account_summary AS
+SELECT a.account_id, c.customer_id, c.name AS customer_name,
+       a.account_type, a.balance, a.status
+FROM account a
+JOIN customer c ON a.customer_id = c.customer_id;
