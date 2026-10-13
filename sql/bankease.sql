@@ -156,16 +156,3 @@ SELECT
     a.status
 FROM account a
 JOIN customer c ON a.customer_id = c.customer_id;
-
--- ------------------------------------------------------------
--- VIEW: account_summary
--- A reusable, pre-joined view of accounts with their owning
--- customer's name — used by the admin reporting feature
--- (ReportDAO.getActiveAccountSummary) instead of repeating the
--- JOIN by hand every time.
--- ------------------------------------------------------------
-CREATE OR REPLACE VIEW account_summary AS
-SELECT a.account_id, c.customer_id, c.name AS customer_name,
-       a.account_type, a.balance, a.status
-FROM account a
-JOIN customer c ON a.customer_id = c.customer_id;
